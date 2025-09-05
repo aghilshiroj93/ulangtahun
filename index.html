@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kado Ulang Tahun</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700..900&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Fokus ke bagian tengah-atas orang */
+      .portrait-focus {
+        object-fit: cover;
+        object-position: top center;
+      }
+
+      :root {
+        --bg: #0b0f1a;
+        --panel: rgba(255, 255, 255, 0.05);
+        --stroke: rgba(255, 255, 255, 0.12);
+        --text: #eef1f7;
+        --muted: #b9c1d9;
+        --gold: #f6d365;
+        --gold2: #fda085;
+        --radius: 22px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: radial-gradient(
+            1200px 800px at 10% -10%,
+            #21264a 0,
+            transparent 60%
+          ),
+          radial-gradient(1200px 800px at 110% 110%, #2b2f5e 0, transparent 60%),
+          linear-gradient(180deg, #101532, var(--bg));
+        font-family: Inter, system-ui, Segoe UI, Roboto, Arial, sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* ===== SPLASH / INTRO ===== */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(
+            1200px 800px at 50% -10%,
+            #1b2042 0,
+            transparent 60%
+          ),
+          #0e1330;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+      }
+      .cake {
+        width: min(280px, 70vw);
+        aspect-ratio: 1/1;
+        position: relative;
+        filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.4));
+      }
+      .cake .plate {
+        position: absolute;
+        inset: auto 0 0;
+        height: 18%;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #0f152f, #090d22);
+        border: 1px solid #1e244a;
+      }
+      .cake .body {
+        position: absolute;
+        inset: auto 8% 14% 8%;
+        height: 48%;
+        border-radius: 16px 16px 20px 20px;
+        background: linear-gradient(180deg, #2a2f55, #1a1f3a);
+        border: 1px solid #313765;
+      }
+      .cake .frost {
+        position: absolute;
+        inset: auto 6% 55% 6%;
+        height: 12%;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #f6d365, #fda085);
+        animation: glow 2s ease-in-out infinite alternate;
+      }
+      .cake .candle {
+        --x: 50%;
+        position: absolute;
+        left: var(--x);
+        bottom: 60%;
+        transform: translateX(-50%);
+        width: 8px;
+        height: 42px;
+        background: #ffe2a8;
+        border-radius: 4px;
+        box-shadow: inset 0 -10px 0 #f5c477;
+        border: 1px solid #d8b16b;
+      }
+      .cake .flame {
+        position: absolute;
+        left: 50%;
+        bottom: calc(60% + 42px);
+        width: 16px;
+        height: 22px;
+        transform: translateX(-50%);
+        background: radial-gradient(
+          50% 60% at 50% 40%,
+          #fff6b0,
+          #ffcc66 60%,
+          #ff9955 90%
+        );
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        filter: blur(0.2px);
+        animation: flame 0.9s ease-in-out infinite alternate;
+      }
+      @keyframes glow {
+        from {
+          filter: brightness(1);
+        }
+        to {
+          filter: brightness(1.15);
+        }
+      }
+      @keyframes flame {
+        from {
+          transform: translateX(-50%) translateY(-1px) scale(1);
+        }
+        to {
+          transform: translateX(-48%) translateY(1px) scale(1.08);
+        }
+      }
+      .s-title {
+        margin-top: -8%;
+        text-align: center;
+        font-family: "Playfair Display", serif;
+        font-weight: 900;
+        font-size: clamp(22px, 7vw, 36px);
+        background: linear-gradient(90deg, #fff, var(--gold), var(--gold2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        letter-spacing: 0.4px;
+      }
+      .hint {
+        color: #b9c1d9;
+        font-size: 12px;
+        text-align: center;
+        opacity: 0.8;
+      }
+      .confetti {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9998;
+      }
+      .confetti span {
+        position: absolute;
+        width: 7px;
+        height: 14px;
+        border-radius: 2px;
+        animation: fall linear forwards;
+        opacity: 0.95;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(110vh) rotate(360deg);
+        }
+      }
+
+      /* ===== MAIN ===== */
+      main {
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+      }
+      main.ready {
+        opacity: 1;
+        transform: none;
+      }
+      .wrap {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      /* HERO */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius);
+        border: 1px solid var(--stroke);
+        min-height: 74vh;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        background: #0f1430;
+      }
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+          min-height: 78vh;
+        }
+      }
+      .hero-media {
+        min-height: 48vh;
+        position: relative;
+        overflow: hidden;
+        background: #0b0f1a;
+      }
+      .hero-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: saturate(1.04) contrast(1.03);
+        transform: scale(1.02);
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(11, 13, 28, 0.85),
+          rgba(11, 13, 28, 0.35),
+          rgba(11, 13, 28, 0.85)
+        );
+      }
+      .hero-content {
+        padding: 36px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+      }
+      .title {
+        font-family: "Playfair Display", serif;
+        font-weight: 900;
+        line-height: 1.02;
+        margin: 0;
+        font-size: clamp(34px, 5.8vw, 68px);
+        background: linear-gradient(90deg, #fff, var(--gold), var(--gold2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .lead {
+        margin: 6px 0 0;
+        color: #e9ecf7;
+        line-height: 1.9;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        font-weight: 700;
+        padding: 12px 18px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--gold), var(--gold2));
+        color: #171717;
+        box-shadow: 0 8px 24px rgba(253, 160, 133, 0.35);
+        text-decoration: none;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--stroke);
+        box-shadow: none;
+      }
+
+      /* Kartu ucapan */
+      .card {
+        margin-top: 18px;
+        border-radius: var(--radius);
+        background: var(--panel);
+        border: 1px solid var(--stroke);
+        padding: 20px 22px;
+      }
+      .card h2 {
+        margin: 4px 0 8px;
+        font-family: "Playfair Display", serif;
+        font-size: 24px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.9;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+        padding: 22px 0 30px;
+      }
+
+      /* ===== MODAL ===== */
+      dialog {
+        border: none;
+        width: min(980px, 96vw);
+        border-radius: 18px;
+        padding: 0;
+        background: #0f1430;
+        color: var(--text);
+        border: 1px solid var(--stroke);
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--stroke);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.04),
+          transparent
+        );
+      }
+      .modal-title {
+        margin: 0;
+        font-family: "Playfair Display", serif;
+        font-size: 22px;
+        background: linear-gradient(90deg, #fff, var(--gold));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .close {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--stroke);
+        border-radius: 10px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      .modal-body {
+        padding: 14px 14px 18px;
+      }
+
+      /* Galeri */
+      .viewer {
+        position: relative;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--stroke);
+      }
+      .track {
+        display: flex;
+        transform: translateX(0);
+        transition: transform 0.5s ease;
+      }
+      .slide {
+        flex: 0 0 100%;
+        height: min(66vh, 560px);
+        display: grid;
+        place-items: center;
+        background: #0c112a;
+      }
+      .slide img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+        background: #0b0f1a;
+      }
+      .ctrl {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      .ctrl button {
+        pointer-events: auto;
+        border: 1px solid var(--stroke);
+        background: rgba(15, 20, 48, 0.6);
+        color: #fff;
+        border-radius: 12px;
+        padding: 10px 12px;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+      }
+      .dots {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        padding: 12px 0;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #ffffff3a;
+        border: 1px solid #ffffff66;
+        cursor: pointer;
+      }
+      .dot.active {
+        background: #fff;
+      }
+      .thumbs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .thumb {
+        border: 1px solid var(--stroke);
+        border-radius: 10px;
+        overflow: hidden;
+        background: #0c112a;
+        cursor: pointer;
+        height: 72px;
+        display: grid;
+        place-items: center;
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(1.02);
+      }
+      .thumb.active {
+        outline: 2px solid #fff;
+      }
+
+      /* Artikel / Riwayat Hidup (baru) */
+      .prose {
+        line-height: 1.9;
+        color: #e9ecf7;
+      }
+      .prose h1,
+      .prose h2,
+      .prose h3 {
+        font-family: "Playfair Display", serif;
+        margin: 8px 0 10px;
+      }
+      .prose h2 {
+        font-size: 22px;
+      }
+      .prose p {
+        margin: 8px 0;
+        color: #dfe3f3;
+      }
+      .timeline {
+        margin: 10px 0;
+        padding-left: 16px;
+        border-left: 2px solid rgba(255, 255, 255, 0.15);
+      }
+      .timeline .item {
+        margin: 10px 0 10px 12px;
+      }
+      .timeline .year {
+        font-weight: 700;
+        color: #ffd58a;
+      }
+
+      /* ===== Mobile tuning ===== */
+      @media (max-width: 600px) {
+        dialog {
+          margin: 0;
+          max-width: none;
+          width: 100vw;
+          height: 100dvh;
+          border-radius: 0;
+        }
+        .modal-head {
+          position: sticky;
+          top: 0;
+          z-index: 2;
+        }
+        .modal-body {
+          height: calc(100dvh - 56px);
+          overflow: auto;
+          padding: 12px;
+        }
+        .viewer {
+          border-radius: 12px;
+        }
+        .slide {
+          height: 58dvh;
+        }
+        .ctrl button {
+          padding: 8px 10px;
+        }
+        .dots {
+          padding: 8px 0;
+        }
+        .thumbs {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .thumb {
+          height: 64px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .track,
+        main,
+        #splash {
+          transition: none;
+        }
+        .cake .frost,
+        .cake .flame {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ===== SPLASH / INTRO ===== -->
+    <div id="splash" role="dialog" aria-label="Animasi pembuka">
+      <div class="cake" aria-hidden="true">
+        <div class="plate"></div>
+        <div class="body"></div>
+        <div class="frost"></div>
+        <div class="candle" style="--x: 38%"></div>
+        <div class="candle" style="--x: 50%"></div>
+        <div class="candle" style="--x: 62%"></div>
+        <div class="flame"></div>
+      </div>
+      <div class="s-title">Selamat Ulang Tahun 🎂</div>
+      <div class="hint" aria-live="polite">Sebentar ya…</div>
+      <div class="confetti" aria-hidden="true"></div>
+    </div>
+
+    <!-- ===== MAIN ===== -->
+    <main class="wrap" aria-live="polite">
+      <!-- HERO -->
+      <section class="hero" aria-label="Halaman utama">
+        <div class="hero-media">
+          <!-- GANTI: FILE_ID_HERO -->
+          <img src="gani link dive=w800=w800" alt="Momen spesial" />
+          <div class="shade" aria-hidden="true"></div>
+        </div>
+        <div class="hero-content">
+          <h1 class="title">Selamat Ulang Tahun, Amelia Nur Faiqoh ✨</h1>
+          <div class="meta">[Probolinggo], [05 Sep 2025]</div>
+          <p class="lead">
+            Semoga tahun ini penuh tawa, kesehatan, dan kejutan menyenangkan.
+            Ini hadiah kecil berupa halaman kenangan—khusus untukmu.
+          </p>
+          <div class="actions">
+            <button class="btn" id="openGallery">Buka Galeri</button>
+            <button class="btn ghost" id="openLetter">Buka Surat</button>
+            <!-- tombol BARU -->
+            <button class="btn ghost" id="openArticle">Buka Artikel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ucapan -->
+      <section class="card" aria-label="Ucapan">
+        <h2>Untukmu</h2>
+        <p>
+          Aku bersyukur atas semua kisah yang kita lewati. Terima kasih sudah
+          jadi rumah untuk hatiku. Semoga mimpi-mimpi kita semakin dekat setiap
+          harinya. — [Moch. Sa'ed Aghil Shiroj]
+        </p>
+      </section>
+
+      <footer>Dibuat dengan ♥ khusus untukmu</footer>
+    </main>
+
+    <!-- ===== MODAL GALERI ===== -->
+    <dialog id="galleryModal" aria-label="Galeri Foto">
+      <div class="modal-head">
+        <h3 class="modal-title">Galeri Kenangan</h3>
+        <button class="close" id="closeGallery">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="viewer" id="viewer">
+          <div class="track" id="track">
+            <div class="slide">
+              <img data-src="gani link dive=w800" alt="Foto 1" />
+            </div>
+            <div class="slide">
+              <img src="gani link dive=w800=w800" alt="Foto" />
+            </div>
+            <div class="slide">
+              <img src="gani link dive=w800=w800" alt="Foto" />
+            </div>
+            <div class="slide">
+              <img src="gani link dive=w800=w800" alt="Foto" />
+            </div>
+            <div class="slide">
+              <img src="gani link dive=w800=w800" alt="Foto" />
+            </div>
+          </div>
+          <div class="ctrl">
+            <button id="prev" aria-label="Sebelumnya">⟨</button
+            ><button id="next" aria-label="Berikutnya">⟩</button>
+          </div>
+        </div>
+        <div class="dots" id="dots"></div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+    </dialog>
+
+    <!-- ===== MODAL SURAT ===== -->
+    <dialog id="letterModal" aria-label="Surat">
+      <div class="modal-head">
+        <h3 class="modal-title">Surat Kecil</h3>
+        <button class="close" id="closeLetter">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="prose">
+          <p>
+            [Tulis isi suratmu di sini. Contoh: Terima kasih sudah ada,
+            mendengar, dan tumbuh bersamaku. Semoga langkah kita selalu
+            seirama.]
+          </p>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ===== MODAL ARTIKEL / RIWAYAT HIDUP (BARU) ===== -->
+    <dialog id="articleModal" aria-label="Artikel / Riwayat Hidup">
+      <div class="modal-head">
+        <h3 class="modal-title">Artikel / Riwayat Hidup</h3>
+        <button class="close" id="closeArticle">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <!-- Kamu isi sesuka hati -->
+        <div class="prose">
+          <h2>Kisah Indah Bersama Amelia Nur Faiqoh</h2>
+          <p>
+            Amelia Nur Faiqoh lahir di Probolinggo pada 05 September 2004. Dari
+            awal aku mengenalnya, aku tahu bahwa dirinya bukan hanya sekadar
+            sosok biasa. Ada ketenangan dalam senyumnya, ada semangat dalam
+            langkahnya, dan ada kehangatan dalam setiap tutur katanya. Amelia
+            adalah pribadi yang membuat dunia terasa lebih indah untuk dijalani.
+          </p>
+
+          <p>
+            Waktu terus berjalan membawa kita pada kisah yang tak pernah kuduga.
+            Hingga pada tanggal <strong>24 Juli 2024</strong>, aku dan Amelia
+            resmi menjalin hubungan. Hari itu menjadi titik awal perjalanan
+            cinta kami, sebuah momen sederhana yang justru berarti besar. Sejak
+            saat itu, aku merasa lebih lengkap, seakan ada ruang kosong dalam
+            diriku yang akhirnya terisi. Bersamanya, aku menemukan rumah, tempat
+            di mana hati ini bisa berlabuh dengan tenang.
+          </p>
+
+          <p>
+            Amelia adalah alasan di balik banyak senyumku. Ia mengajarkanku arti
+            kesabaran, arti perhatian, dan bagaimana mencintai dengan tulus.
+            Setiap percakapan dengannya membawa kebahagiaan kecil yang
+            perlahan-lahan berubah menjadi kebahagiaan besar. Setiap detik
+            bersamanya adalah hadiah yang tidak bisa aku bandingkan dengan
+            apapun.
+          </p>
+
+          <h2>Harapan</h2>
+          <p>
+            Di hari ulang tahunmu yang istimewa ini, Amelia, aku berdoa semoga
+            hidupmu selalu dipenuhi keberkahan. Semoga langkahmu dimudahkan,
+            impianmu tercapai, dan kebahagiaan selalu menyertaimu. Aku ingin
+            menjadi bagian dari setiap bab perjalananmu, menemanimu di setiap
+            jatuh dan bangun, di setiap suka dan duka.
+          </p>
+
+          <p>
+            Terima kasih karena telah memilihku, mempercayaiku, dan memberiku
+            kesempatan untuk menjadi bagian dari hidupmu. Semoga hubungan ini
+            terus tumbuh dengan rasa saling menguatkan dan saling menjaga. Aku,
+            <strong>Moch. Sa’ed Aghil Shiroj</strong>, akan selalu berusaha
+            mencintaimu dengan cara terbaik yang aku bisa.
+          </p>
+
+          <p>
+            Selamat ulang tahun, Amelia Nur Faiqoh. Kamu adalah cerita
+            terindahku, dan aku bersyukur karena Tuhan telah mempertemukan kita.
+            Semoga hari-harimu selalu penuh dengan cahaya dan cinta. Aku
+            mencintaimu, hari ini, esok, dan selamanya.
+          </p>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      /* ===== Helper: confetti kecil saat splash selesai ===== */
+      const colors = [
+        "#f6d365",
+        "#fda085",
+        "#a5b4fc",
+        "#9ae6b4",
+        "#fcd34d",
+        "#f8b4ff",
+      ];
+      function confettiBurst() {
+        const root = document.querySelector(".confetti");
+        const n = 120,
+          frag = document.createDocumentFragment();
+        for (let i = 0; i < n; i++) {
+          const s = document.createElement("span");
+          s.style.left = Math.random() * 100 + "vw";
+          s.style.top = "-8px";
+          s.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+          const dur = 2.4 + Math.random() * 2.2;
+          s.style.transition = `transform ${dur}s cubic-bezier(.2,.7,.2,1), opacity ${dur}s linear`;
+          frag.appendChild(s);
+          requestAnimationFrame(() => {
+            s.style.transform = `translateY(${
+              110 + Math.random() * 20
+            }vh) rotate(${360 + Math.random() * 360}deg)`;
+            s.style.opacity = ".95";
+          });
+          setTimeout(() => s.remove(), (dur + 0.2) * 1000);
+        }
+        root.appendChild(frag);
+      }
+
+      /* ===== Splash timing ===== */
+      const splash = document.getElementById("splash");
+      const mainEl = document.querySelector("main");
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          confettiBurst();
+          splash.style.opacity = "0";
+          splash.style.visibility = "hidden";
+          mainEl.classList.add("ready");
+        }, 2200);
+      });
+
+      /* ===== Modal controls ===== */
+      const galleryModal = document.getElementById("galleryModal");
+      const letterModal = document.getElementById("letterModal");
+      const articleModal = document.getElementById("articleModal");
+
+      document.getElementById("openGallery").addEventListener("click", () => {
+        document.body.style.overflow = "hidden";
+        galleryModal.showModal();
+        loadImagesOnce();
+      });
+      document.getElementById("closeGallery").addEventListener("click", () => {
+        galleryModal.close();
+        document.body.style.overflow = "";
+      });
+
+      document
+        .getElementById("openLetter")
+        .addEventListener("click", () => letterModal.showModal());
+      document
+        .getElementById("closeLetter")
+        .addEventListener("click", () => letterModal.close());
+
+      // BARU: kontrol Artikel
+      document
+        .getElementById("openArticle")
+        .addEventListener("click", () => articleModal.showModal());
+      document
+        .getElementById("closeArticle")
+        .addEventListener("click", () => articleModal.close());
+
+      /* ===== Gallery (manual slide, lazy-load on open) ===== */
+      const track = document.getElementById("track");
+      const slides = Array.from(track.children);
+      const dotsEl = document.getElementById("dots");
+      const thumbs = document.getElementById("thumbs");
+      const prevBtn = document.getElementById("prev");
+      const nextBtn = document.getElementById("next");
+      let idx = 0,
+        initialized = false;
+
+      function loadImagesOnce() {
+        if (initialized) return;
+        slides.forEach((s) => {
+          const img = s.querySelector("img");
+          if (img.dataset.src) {
+            img.src = img.dataset.src;
+            img.removeAttribute("data-src");
+            img.loading = "lazy";
+          }
+        });
+        slides.forEach((_, i) => {
+          const d = document.createElement("button");
+          d.className = "dot";
+          d.addEventListener("click", () => go(i));
+          dotsEl.appendChild(d);
+        });
+        slides.forEach((s, i) => {
+          const t = document.createElement("button");
+          t.className = "thumb";
+          t.innerHTML = s.innerHTML;
+          t.addEventListener("click", () => go(i));
+          thumbs.appendChild(t);
+        });
+        initialized = true;
+        updateUI();
+      }
+      function go(i) {
+        idx = (i + slides.length) % slides.length;
+        updateUI();
+      }
+      function updateUI() {
+        track.style.transform = `translateX(-${idx * 100}%)`;
+        dotsEl
+          .querySelectorAll(".dot")
+          .forEach((d, i) => d.classList.toggle("active", i === idx));
+        thumbs
+          .querySelectorAll(".thumb")
+          .forEach((t, i) => t.classList.toggle("active", i === idx));
+      }
+      prevBtn.addEventListener("click", () => go(idx - 1));
+      nextBtn.addEventListener("click", () => go(idx + 1));
+      galleryModal.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") go(idx - 1);
+        if (e.key === "ArrowRight") go(idx + 1);
+      });
+      let startX = null;
+      track.addEventListener(
+        "touchstart",
+        (e) => {
+          startX = e.touches[0].clientX;
+        },
+        { passive: true }
+      );
+      track.addEventListener(
+        "touchend",
+        (e) => {
+          if (startX == null) return;
+          const dx = e.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
+          startX = null;
+        },
+        { passive: true }
+      );
+    </script>
+  </body>
+</html>
